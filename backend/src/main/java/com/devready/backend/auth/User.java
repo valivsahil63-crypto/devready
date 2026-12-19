@@ -1,3 +1,4 @@
+
 package com.devready.backend.auth;
 
 import jakarta.persistence.Column;
@@ -28,7 +29,10 @@ public class User {
     @Column(nullable = false)
     private String role = "STUDENT";
 
-    // SMALLINT in the schema, so Short (Integer fails ddl-auto=validate)
+    @Column(nullable = false)
+    private boolean active = true;
+
+    // SMALLINT in the schema, so Short is required.
     @Column(name = "year_of_study")
     private Short yearOfStudy;
 
@@ -45,10 +49,18 @@ public class User {
     }
 
     public Long getId() { return id; }
+
     public String getEmail() { return email; }
+
     public String getPasswordHash() { return passwordHash; }
+
     public String getFullName() { return fullName; }
+
     public String getRole() { return role; }
+
+    public boolean isActive() { return active; }
+
     public Short getYearOfStudy() { return yearOfStudy; }
+
     public Instant getCreatedAt() { return createdAt; }
 }

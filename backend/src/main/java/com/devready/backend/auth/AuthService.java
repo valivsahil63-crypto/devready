@@ -27,6 +27,7 @@ public class AuthService {
             PasswordEncoder encoder,
             JwtService jwt,
             org.springframework.jdbc.core.JdbcTemplate db) {
+
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
@@ -35,6 +36,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest req) {
+
         String email = normalise(req.email());
 
         if (users.existsByEmail(email)) {
@@ -59,6 +61,7 @@ public class AuthService {
                             year
                     )
             );
+
         } catch (DataIntegrityViolationException e) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
@@ -82,21 +85,13 @@ public class AuthService {
                         "Invalid email or password"
                 ));
 
-        // Check whether the account is active
-        Boolean active = db.queryForObject(
-                "SELECT active FROM users WHERE id = ?",
-                Boolean.class,
-                user.getId()
-        );
-
-        if (!Boolean.TRUE.equals(active)) {
+        if (!user.isActive()) {
             throw new ApiException(
                     HttpStatus.FORBIDDEN,
                     "Your account has been deactivated. Please contact the administrator."
             );
         }
 
-        // Record second login event for active sessions
         db.update("""
                 INSERT INTO anticheat_events(session_id, type, severity)
                 SELECT id, 'SECOND_LOGIN', 'INFO'
@@ -110,6 +105,7 @@ public class AuthService {
     }
 
     private AuthResponse tokenFor(User user) {
+
         JwtService.Token t = jwt.issue(
                 user.getId(),
                 user.getEmail(),
